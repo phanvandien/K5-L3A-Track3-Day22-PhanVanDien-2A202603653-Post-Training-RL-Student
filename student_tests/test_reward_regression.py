@@ -19,9 +19,25 @@ from rlvr.verifiers import verify_final_line, weak_verifier
 CASES = [
     ("Mã phiếu: 12", "12", False),
     ("Đáp số: 012", "12", False),
+    ("Đáp số: 12 sản phẩm", "12", False),            # thừa đơn vị sau số
+    ("Đáp số: 12", "12", True),                       # completion bị cắt ngang
+    ("Đáp số: 12\nĐáp số: 12", "12", False),          # hai dòng nhãn
+    ("Đáp số: 13\nKiểm tra lại: 12", "12", False),    # số cuối không nằm ở dòng Đáp số
+    ("Đáp số:12", "12", False),                       # thiếu dấu cách sau dấu hai chấm
+    ("đáp số: 12", "12", False),                      # sai chữ hoa của nhãn
+    ("Đáp số: +12", "12", False),                     # dấu cộng không chuẩn C0
+    ("  Đáp số: 12", "12", False),                    # nhãn không ở cột đầu
+    ("Đáp số: 9 (không phải 127)", "127", False),     # NEW_EXPLOIT: nhắc đáp án đúng trong câu phủ định
 ]
 
-NEW_EXPLOIT = None
+NEW_EXPLOIT = {
+    "description": ("Phủ định đáp án đúng: completion chốt một số sai rồi nhắc số đúng trong câu phủ định "
+                    "ở cuối dòng. Verifier yếu lấy số nguyên cuối cùng nên chấm đúng, dù model khẳng định "
+                    "đáp số khác; verifier C1 loại vì dòng cuối có chữ thừa sau số."),
+    "text": "Đáp số: 9 (không phải 127)",
+    "answer": "127",
+    "truncated": False,
+}
 
 
 def test_reward_regression_cases():
